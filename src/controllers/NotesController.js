@@ -1,8 +1,9 @@
 const knex = require("../database/knex");
+const AppError = require("../utils/AppError");
 
 class NotesController {
   async create(request, response) {
-    const { title, description, tags, links } = request.body;
+    const { title, description, tags = [], links = [] } = request.body;
     const user_id = request.user.id;
 
     const [note_id] = await knex("notes").insert({
@@ -18,7 +19,9 @@ class NotesController {
       }
     });
 
-    await knex("links").insert(linksInsert);
+    if (linksInsert.length) {
+      await knex("links").insert(linksInsert);
+    }
 
     const tagsInsert = tags.map(name => {
       return {
@@ -28,7 +31,9 @@ class NotesController {
       }
     });
 
-    await knex("tags").insert(tagsInsert);
+    if (tagsInsert.length) {
+      await knex("tags").insert(tagsInsert);
+    }
 
     return response.json();
 
@@ -38,8 +43,14 @@ class NotesController {
 
   async show(request, response) {
     const { id } = request.params;
+    const user_id = request.user.id;
 
-    const note = await knex("notes").where({ id }).first();
+    const note = await knex("notes").where({ id, user_id }).first();
+
+    if (!note) {
+      throw new AppError("Nota não encontrada", 404);
+    }
+
     const tags = await knex("tags").where({ note_id: id }).orderBy("name");
     const links = await knex("links").where({ note_id: id }).orderBy("created_at");
 
@@ -53,14 +64,19 @@ class NotesController {
 
   async delete(request, response) {
     const { id } = request.params;
+    const user_id = request.user.id;
 
-    await knex("notes").where({ id }).delete();
+    const deleted = await knex("notes").where({ id, user_id }).delete();
+
+    if (!deleted) {
+      throw new AppError("Nota não encontrada", 404);
+    }
 
     return response.json();
   }
 
   async index(request, response) {
-    const { title, tags } = request.query;
+    const { title = "", tags } = request.query;
     const user_id = request.user.id;
     let notes;
 

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Node.js-20-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20">
+  <img src="https://img.shields.io/badge/Node.js-20+-5FA04E?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 20 ou superior">
   <img src="https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express 4">
   <img src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite">
   <img src="https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT">
@@ -47,7 +47,7 @@ Esta API atende a interface em React do repositório [**rocketnotes**](https://g
 
 - **Servidor:** Node.js e Express 4
 - **Banco de dados:** SQLite, com Knex (consultas e migrations)
-- **Autenticação:** jsonwebtoken e bcryptjs
+- **Autenticação:** jose (JWT) e bcryptjs
 - **Envio de arquivos:** Multer
 
 ---
@@ -56,7 +56,7 @@ Esta API atende a interface em React do repositório [**rocketnotes**](https://g
 
 ### Pré-requisito
 
-- [Node.js](https://nodejs.org) 20. Versões muito novas, como a 26, não são compatíveis com as dependências atuais.
+- [Node.js](https://nodejs.org) 20.19 ou superior
 
 ### Rodar no computador
 
@@ -64,11 +64,30 @@ Esta API atende a interface em React do repositório [**rocketnotes**](https://g
 git clone https://github.com/Salasfernando/api.git
 cd api
 npm install
+cp .env.example .env
 npm run migrate
+```
+
+Gere um segredo e cole em `JWT_SECRET`, no arquivo `.env`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Depois, inicie a API:
+
+```bash
 npm run dev
 ```
 
 A API fica disponível em **http://localhost:3333**.
+
+### Configuração
+
+| Variável | Para que serve |
+|---|---|
+| `JWT_SECRET` | Segredo que assina os tokens (obrigatório) |
+| `PORT` | Porta da API (padrão: `3333`) |
 
 ### Comandos
 
@@ -97,7 +116,7 @@ As rotas com 🔒 exigem o cabeçalho `Authorization: Bearer <token>`.
 | `GET` | `/tags` 🔒 | Lista as tags do usuário |
 | `GET` | `/files/:arquivo` | Abre uma foto enviada |
 
-> Em `GET /notes`, envie sempre o parâmetro `title`, mesmo vazio (`/notes?title=`). Sem ele, a lista volta vazia.
+> Cada usuário só vê e exclui as próprias notas.
 
 ### Exemplos
 
@@ -148,10 +167,6 @@ api/
 ├── tmp/                # Arquivos enviados
 └── knexfile.js         # Configuração do Knex
 ```
-
----
-
-> Projeto de estudo. Antes de usar em produção, defina um segredo próprio para o JWT em `src/configs/auth.js`.
 
 ---
 

@@ -1,8 +1,8 @@
-const { verify } = require("jsonwebtoken");
+const { jwtVerify } = require("jose");
 const AppError = require("../utils/AppError");
 const authConfig = require("../configs/auth");
 
-function ensureAuthenticated(request, response, next) {
+async function ensureAuthenticated(request, response, next) {
   const authHeader = request.headers.authorization;
 
   if (!authHeader) {
@@ -12,17 +12,18 @@ function ensureAuthenticated(request, response, next) {
   const [, token] = authHeader.split(" ");
 
   try {
-    const { sub: user_id } = verify(token, authConfig.jwt.secret);
+    const { payload } = await jwtVerify(token, authConfig.jwt.secret, {
+      algorithms: ["HS256"]
+    });
 
     request.user = {
-      id: Number(user_id),
+      id: Number(payload.sub),
     };
-
-    return next();
-
   } catch {
     throw new AppError("JWT token inválido", 401);
   }
+
+  return next();
 }
 
 module.exports = ensureAuthenticated;

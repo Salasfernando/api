@@ -1,1 +1,19 @@
 node_modules
+
+# Configuração local e segredos
+.env
+.env.*
+!.env.example
+
+# Banco de dados local
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Arquivos enviados pelos usuários
+tmp/*
+!tmp/.gitkeep
+!tmp/uploads/
+tmp/uploads/*
+!tmp/uploads/.gitkeep

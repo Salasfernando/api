@@ -2,7 +2,8 @@ const knex = require("../database/knex");
 const AppError = require("../utils/AppError");
 const { compare } = require("bcryptjs");
 const authConfig = require("../configs/auth");
-const { sign } = require("jsonwebtoken");
+const { SignJWT } = require("jose");
+const removePassword = require("../utils/removePassword");
 
 class SessionsController {
   async create(request, response) {
@@ -21,12 +22,14 @@ class SessionsController {
     }
 
     const { secret, expiresIn } = authConfig.jwt;
-    const token = sign ({}, secret, {
-      subject: String(user.id),
-      expiresIn
-    })
+    const token = await new SignJWT({})
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(String(user.id))
+      .setIssuedAt()
+      .setExpirationTime(expiresIn)
+      .sign(secret);
 
-    return response.json({ user, token })
+    return response.json({ user: removePassword(user), token })
   }
 }
 

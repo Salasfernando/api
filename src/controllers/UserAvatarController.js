@@ -1,6 +1,7 @@
 const knex = require("../database/knex");
 const AppErro = require("../utils/AppError");
 const DiskStorage = require("../providers/DiskStorage")
+const removePassword = require("../utils/removePassword");
 
 class UserAvatarController {
   async update(request, response) {
@@ -24,7 +25,7 @@ class UserAvatarController {
 
     await knex("users").update(user).where({ id: user_id });
 
-    return response.json(user)
+    return response.json(removePassword(user))
   }
 }
 
